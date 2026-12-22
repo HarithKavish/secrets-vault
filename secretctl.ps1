@@ -445,7 +445,9 @@ function Cmd-CfCreateToken([string[]]$rest) {
     }
 
     $policyText = if ($PolicyFile) { Get-Content -Path $PolicyFile -Raw } else { $PolicyJson }
-    $policies = $policyText | ConvertFrom-Json
+    # @(...): piping a one-element JSON array through ConvertFrom-Json unrolls it to a bare
+    # object, and Cloudflare then reads "policies" as a map ("effect must be present").
+    $policies = @($policyText | ConvertFrom-Json)
 
     $bootstrapToken = Unprotect-Value $vault[$BootstrapName].cipher
     $newTokenValue = $null
